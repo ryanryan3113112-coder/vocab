@@ -216,6 +216,7 @@
 
         <!-- Mode 2: Quiz View (選擇題測驗: 英選中 & 中選英) -->
         <div id="view-quiz" class="mode-view space-y-4 hidden">
+          <label class="flex items-center gap-2 text-sm"><input id="quizRetry" type="checkbox" onchange="initQuiz()">無限重考</label>
           <div class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-8 shadow-sm space-y-5">
             
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
@@ -268,7 +269,13 @@
               <span id="spellCounter">第 1 / 10 題</span>
             </div>
 
-            <div class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 sm:p-6 text-center space-y-1.5">
+            <div class="flex flex-wrap items-center gap-4 text-sm">
+              <label><input id="spellRetry" type="checkbox" onchange="restartSpell()"> 無限重考</label>
+              <label><input id="spellDictation" type="checkbox" onchange="restartSpell()"> 聽寫模式</label>
+              <button id="dictationListen" type="button" hidden onclick="speakDictation()">播放單字</button>
+              <button type="button" onclick="restartSpell()">重新開始</button>
+            </div>
+            <div id="spellPrompt" class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4 sm:p-6 text-center space-y-1.5">
               <span class="text-[10px] sm:text-xs font-bold text-indigo-500 uppercase">中文題目釋義</span>
               <div id="spellMeaning" class="text-2xl sm:text-4xl font-extrabold text-slate-900">到來、到達</div>
               <div class="flex items-center justify-center gap-2 pt-1">
@@ -277,7 +284,7 @@
               </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200/60 rounded-2xl p-3 sm:p-4">
+            <div id="spellContext" class="bg-slate-50 border border-slate-200/60 rounded-2xl p-3 sm:p-4">
               <div class="text-[11px] font-bold text-indigo-600 mb-0.5">例句語境參考</div>
               <p id="spellSentence" class="text-xs sm:text-base font-medium text-slate-800 italic">
                 The _______ of the new smartphone caused long lines outside the store.
@@ -295,7 +302,7 @@
               </div>
 
               <div class="flex justify-between items-center text-xs px-1">
-                <button onclick="giveSpellHint()" class="text-slate-500 hover:text-indigo-600 font-bold flex items-center gap-1 active:scale-95 py-1">
+                <button id="spellHintButton" onclick="giveSpellHint()" class="text-slate-500 hover:text-indigo-600 font-bold flex items-center gap-1 active:scale-95 py-1">
                   💡 給點提示 (<span id="hintCount">0</span>/2)
                 </button>
                 <div id="spellFeedback" class="font-bold"></div>
@@ -303,7 +310,7 @@
             </div>
 
             <div class="flex justify-end pt-1">
-              <button onclick="nextSpellQuestion()" class="min-h-[40px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm active:scale-95 transition">
+              <button id="spellNext" onclick="nextSpellQuestion()" class="min-h-[40px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs sm:text-sm active:scale-95 transition">
                 跳過 / 換下一題 ➔
               </button>
             </div>
@@ -638,7 +645,25 @@
       initQuiz();
     }
 
+    function makeRetryQueue() {
+      const queue = [...words];
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+      return queue;
+    }
+
+    let quizQueue = null;
+    let spellQueue = null;
+    let spellAnswered = false;
+    let spellCorrect = false;
+    let spellTimer;
+    const spellItem = () => spellQueue ? spellQueue[0] : words[spellIndex];
+    const isDictation = () => document.getElementById("spellDictation").checked;
+
     function initQuiz() {
+      quizQueue = document.getElementById("quizRetry").checked ? makeRetryQueue() : null;
       quizScore = 0;
       document.getElementById("quizScore").innerText = quizScore;
       document.getElementById("quizNextBtn").classList.add("hidden");
@@ -657,7 +682,14 @@
       document.getElementById("quizNextBtn").classList.add("hidden");
       if (words.length === 0) return;
 
-      currentQuizItem = words[Math.floor(Math.random() * words.length)];
+      currentQuizItem = quizQueue ? quizQueue[0] : words[Math.floor(Math.random() * words.length)];
+      if (quizQueue && !currentQuizItem) {
+        document.getElementById("quizInstruction").innerText = "無限重考完成";
+        document.getElementById("quizQuestionWord").innerText = "全部答對！";
+        document.getElementById("quizSpeakBtn").classList.add("hidden");
+        document.getElementById("quizOptionsContainer").replaceChildren();
+        return;
+      }
 
       if (quizType === 'en_to_zh') {
         document.getElementById("quizInstruction").innerText = "請選出正確的中文意思：";
@@ -715,6 +747,11 @@
     }
 
     function checkQuizAnswer(btn, selected, correctAnswer) {
+      if (btn.disabled) return;
+      if (quizQueue) {
+        const item = quizQueue.shift();
+        if (selected !== correctAnswer) quizQueue.push(item);
+      }
       const isCorrect = selected === correctAnswer;
       const allBtns = document.querySelectorAll(".quiz-opt-btn");
       allBtns.forEach(b => {
@@ -746,12 +783,41 @@
     }
 
     // Chinese to English Spelling (中文寫英文)
+    function restartSpell() {
+      clearTimeout(spellTimer);
+      spellQueue = document.getElementById("spellRetry").checked ? makeRetryQueue() : null;
+      spellIndex = 0;
+      initSpell();
+    }
+
+    function speakDictation() {
+      if (spellItem()) playAudio(spellItem().word);
+    }
+
     function initSpell() {
+      clearTimeout(spellTimer);
       if (words.length === 0) return;
+      spellAnswered = false;
+      spellCorrect = false;
+      const item = spellItem();
+      const dictation = isDictation();
+      document.getElementById("spellPrompt").hidden = dictation || !item;
+      document.getElementById("spellContext").hidden = dictation || !item;
+      document.getElementById("spellHintButton").style.display = dictation || !item ? "none" : "";
+      document.getElementById("dictationListen").hidden = !dictation || !item;
+      const input = document.getElementById("spellInput");
+      input.disabled = !item;
+      input.value = "";
+      document.getElementById("spellNext").hidden = !item;
+      document.getElementById("spellNext").textContent = spellQueue ? "下一題／稍後重考" : "跳過 / 換下一題 ➔";
+      if (!item) {
+        document.getElementById("spellCounter").innerText = "無限重考完成";
+        document.getElementById("spellFeedback").innerText = "全部答對！";
+        return;
+      }
       hintCount = 0;
       document.getElementById("hintCount").innerText = hintCount;
-      document.getElementById("spellCounter").innerText = `第 ${spellIndex + 1} / ${words.length} 題`;
-      const item = words[spellIndex];
+      document.getElementById("spellCounter").innerText = spellQueue ? `剩餘 ${spellQueue.length} 字` : `第 ${spellIndex + 1} / ${words.length} 題`;
       document.getElementById("spellMeaning").innerText = item.zh;
       document.getElementById("spellPos").innerText = item.pos || "word";
       document.getElementById("spellLength").innerText = `(${item.word.length} 個英文字母)`;
@@ -760,25 +826,35 @@
       const masked = item.enExample ? item.enExample.replace(regex, "______") : `首字母為 '${item.word[0]}'`;
       document.getElementById("spellSentence").innerText = masked;
 
-      const input = document.getElementById("spellInput");
       input.value = "";
       input.focus();
       document.getElementById("spellFeedback").innerText = "";
     }
 
     function checkSpelling() {
+      const item = spellItem();
+      if (!item || spellAnswered) return;
       const input = document.getElementById("spellInput").value.trim().toLowerCase();
-      const target = words[spellIndex].word.toLowerCase();
+      if (!input) return;
+      const target = item.word.toLowerCase();
       const fb = document.getElementById("spellFeedback");
 
       if (input === target) {
+        spellAnswered = true;
+        spellCorrect = true;
+        document.getElementById("spellInput").disabled = true;
         fb.innerText = "🌟 拼寫完全正確！";
         fb.className = "text-xs font-bold text-emerald-600";
         playAudio(target);
-        words[spellIndex].mastered = true;
+        item.mastered = true;
         saveState();
         renderWordList();
-        setTimeout(nextSpellQuestion, 1200);
+        spellTimer = setTimeout(nextSpellQuestion, 1200);
+      } else if (spellQueue || isDictation()) {
+        spellAnswered = true;
+        document.getElementById("spellInput").disabled = true;
+        fb.innerText = "正確拼法：" + item.word + (spellQueue ? "（稍後再考）" : "");
+        fb.className = "text-xs font-bold text-rose-500";
       } else {
         fb.innerText = "拼寫有誤，再想想或使用提示！";
         fb.className = "text-xs font-bold text-rose-500";
@@ -786,7 +862,8 @@
     }
 
     function giveSpellHint() {
-      const target = words[spellIndex].word;
+      if (!spellItem() || isDictation() || spellAnswered) return;
+      const target = spellItem().word;
       const input = document.getElementById("spellInput");
       if (hintCount === 0) {
         input.value = target.slice(0, 1) + "_".repeat(target.length - 1);
@@ -800,6 +877,15 @@
     }
 
     function nextSpellQuestion() {
+      clearTimeout(spellTimer);
+      if (!words.length) return;
+      if (spellQueue) {
+        if (!spellQueue.length) return;
+        const item = spellQueue.shift();
+        if (!spellCorrect) spellQueue.push(item);
+        initSpell();
+        return;
+      }
       spellIndex = (spellIndex + 1) % words.length;
       initSpell();
     }
