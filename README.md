@@ -1,4 +1,4 @@
-# 📚 VocabMaster - 智慧背單字輔助平台 (科技主題篇)
+# 📚 VocabMaster - 智慧背單字輔助平台
 
 一個專為桌面與行動裝置（手機/平板）打造的高效率單字學習平台，具備語音朗讀、換字自動發音、雙向選擇題測驗與中文拼寫練習。
 
@@ -6,17 +6,23 @@
 
 ---
 
-## 📖 本期單字庫清單 (科技主題 10 個核心單字)
-1. **arrival** /əˈraɪvl/ (n.) - 到來、到達
-2. **eventually** /ɪˈventʃuəli/ (adv.) - 終於、最後
-3. **release** /rɪˈliːs/ (v./n.) - 發行、發布、釋出
-4. **foldable** /ˈfoʊldəbl/ (adj.) - 可折疊的
-5. **production** /prəˈdʌkʃn/ (n.) - 生產、製造、產量
-6. **digital** /ˈdɪdʒɪtl/ (adj.) - 數位的、數位化的
-7. **screen** /skriːn/ (n./v.) - 螢幕、屏幕
-8. **marriage** /ˈmærɪdʒ/ (n.) - 結合體、結合、融合；婚姻
-9. **era** /ˈɪrə/ (n.) - 紀元、時代、年代
-10. **technology** /tekˈnɑːlədʒi/ (n.) - 科技、技術 *(原輸入: techonlogy，已糾正拼寫)*
+## 📖 本期單字庫清單（16 個單字）
+1. **comfort** (n./v.) — 安慰
+2. **anxious** (adj.) — 焦慮的
+3. **fit** (v./adj.) — 合身；健康的
+4. **claim** (v./n.) — 聲稱；主張
+5. **success** (n.) — 成功
+6. **weight** (n.) — 重量；體重
+7. **truth** (n.) — 真相
+8. **false** (adj.) — 錯誤的；假的
+9. **energy** (n.) — 能量；精力
+10. **effect** (n.) — 效果；影響
+11. **suggestion** (n.) — 建議
+12. **unrealistic** (adj.) — 不切實際的
+13. **accurate** (adj.) — 準確的
+14. **sensible** (adj.) — 合理的；明智的
+15. **fiction** (n.) — 小說；虛構故事
+16. **disguise** (n./v.) — 偽裝
 
 ---
 

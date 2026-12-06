@@ -54,7 +54,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">VocabMaster</h1>
-              <span class="text-[11px] px-2 py-0.5 font-bold bg-indigo-50 text-indigo-600 rounded-full border border-indigo-200/60">科技主題篇</span>
+              <span class="text-[11px] px-2 py-0.5 font-bold bg-indigo-50 text-indigo-600 rounded-full border border-indigo-200/60">本期單字</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">手機平板全相容 • 換字自動朗讀 • 測驗與中文拼寫</p>
           </div>
@@ -320,7 +320,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="text-lg">📋</span>
-              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">科技單字庫清單</h2>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">本期單字庫清單</h2>
               <span id="badgeWordCount" class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-bold">10</span>
             </div>
             <button onclick="resetAllProgress()" class="text-xs text-rose-500 hover:underline">
@@ -381,100 +381,25 @@
 
   <script>
     // Current Lesson Version identifier to automatically migrate client localStorage
-    const CURRENT_LESSON_VERSION = "v2_tech_20261116";
+    const CURRENT_LESSON_VERSION = "v3_vocab_20261206";
 
-    // 10 Tech Vocabulary Words (Corrected spelling: technology)
     const DEFAULT_WORDS = [
-      {
-        word: "arrival",
-        phonetic: "/əˈraɪvl/",
-        pos: "n.",
-        zh: "到來、到達",
-        enExample: "The arrival of the new smartphone caused long lines outside the store.",
-        zhExample: "新款智慧型手機的到來讓店門口排起了長龍。",
-        mastered: false
-      },
-      {
-        word: "eventually",
-        phonetic: "/ɪˈventʃuəli/",
-        pos: "adv.",
-        zh: "終於、最後",
-        enExample: "After months of hard work, the team eventually finished the project.",
-        zhExample: "經過數月的辛勤工作，團隊終於完成了這項專案。",
-        mastered: false
-      },
-      {
-        word: "release",
-        phonetic: "/rɪˈliːs/",
-        pos: "v. / n.",
-        zh: "發行、發布、釋出",
-        enExample: "The tech company will release its latest operating system next month.",
-        zhExample: "這家科技公司將於下個月發布其最新的作業系統。",
-        mastered: false
-      },
-      {
-        word: "foldable",
-        phonetic: "/ˈfoʊldəbl/",
-        pos: "adj.",
-        zh: "可折疊的",
-        enExample: "Foldable screens are becoming increasingly popular in modern devices.",
-        zhExample: "可折疊螢幕在現代電子裝置中正變得越來越受歡迎。",
-        mastered: false
-      },
-      {
-        word: "production",
-        phonetic: "/prəˈdʌkʃn/",
-        pos: "n.",
-        zh: "生產、製造、產量",
-        enExample: "The factory increased its production to meet high global demand.",
-        zhExample: "工廠提高了生產量以滿足龐大的全球市場需求。",
-        mastered: false
-      },
-      {
-        word: "digital",
-        phonetic: "/ˈdɪdʒɪtl/",
-        pos: "adj.",
-        zh: "數位的、數位化的",
-        enExample: "We are living in a fast-paced and interconnected digital world.",
-        zhExample: "我們生活在一個快節奏且緊密互聯的數位世界中。",
-        mastered: false
-      },
-      {
-        word: "screen",
-        phonetic: "/skriːn/",
-        pos: "n. / v.",
-        zh: "螢幕、屏幕",
-        enExample: "Staring at a bright screen for hours can cause severe eye fatigue.",
-        zhExample: "長時間盯著明亮的螢幕會導致嚴重的眼睛疲勞。",
-        mastered: false
-      },
-      {
-        word: "marriage",
-        phonetic: "/ˈmærɪdʒ/",
-        pos: "n.",
-        zh: "結合體、結合、融合；婚姻",
-        enExample: "This innovative device is a perfect marriage of art and technology.",
-        zhExample: "這款創新裝置是藝術與科技的完美結合體。",
-        mastered: false
-      },
-      {
-        word: "era",
-        phonetic: "/ˈɪrə/",
-        pos: "n.",
-        zh: "紀元、時代、年代",
-        enExample: "The rapid rise of artificial intelligence marks a revolutionary new era.",
-        zhExample: "人工智慧的迅猛發展標誌著一個革命性的全新紀元。",
-        mastered: false
-      },
-      {
-        word: "technology",
-        phonetic: "/tekˈnɑːlədʒi/",
-        pos: "n.",
-        zh: "科技、技術 (原輸入: techonlogy，已糾正拼寫)",
-        enExample: "Cutting-edge technology is transforming how we communicate and learn.",
-        zhExample: "尖端科技正在徹底改變我們交流與學習的方式。",
-        mastered: false
-      }
+      {"word":"comfort","phonetic":"/ˈkʌmfərt/","pos":"n./v.","zh":"安慰","enExample":"Her words gave me comfort.","zhExample":"她的話讓我感到安慰。","mastered":false},
+      {"word":"anxious","phonetic":"/ˈæŋkʃəs/","pos":"adj.","zh":"焦慮的","enExample":"I feel anxious before exams.","zhExample":"我考試前會感到焦慮。","mastered":false},
+      {"word":"fit","phonetic":"/fɪt/","pos":"v./adj.","zh":"合身；健康的","enExample":"These shoes fit me.","zhExample":"這雙鞋很合腳。","mastered":false},
+      {"word":"claim","phonetic":"/kleɪm/","pos":"v./n.","zh":"聲稱；主張","enExample":"He claims that he saw it.","zhExample":"他聲稱自己看見了。","mastered":false},
+      {"word":"success","phonetic":"/səkˈses/","pos":"n.","zh":"成功","enExample":"The event was a success.","zhExample":"活動很成功。","mastered":false},
+      {"word":"weight","phonetic":"/weɪt/","pos":"n.","zh":"重量；體重","enExample":"What is the weight of this box?","zhExample":"這個箱子有多重？","mastered":false},
+      {"word":"truth","phonetic":"/truːθ/","pos":"n.","zh":"真相","enExample":"Tell me the truth.","zhExample":"告訴我真相。","mastered":false},
+      {"word":"false","phonetic":"/fɔːls/","pos":"adj.","zh":"錯誤的；假的","enExample":"That statement is false.","zhExample":"那個說法是錯的。","mastered":false},
+      {"word":"energy","phonetic":"/ˈenərdʒi/","pos":"n.","zh":"能量；精力","enExample":"I have more energy after a nap.","zhExample":"小睡後我更有精神。","mastered":false},
+      {"word":"effect","phonetic":"/ɪˈfekt/","pos":"n.","zh":"效果；影響","enExample":"The medicine had a good effect.","zhExample":"這個藥效果很好。","mastered":false},
+      {"word":"suggestion","phonetic":"/səˈdʒestʃən/","pos":"n.","zh":"建議","enExample":"Thanks for your suggestion.","zhExample":"謝謝你的建議。","mastered":false},
+      {"word":"unrealistic","phonetic":"/ˌʌnriːəˈlɪstɪk/","pos":"adj.","zh":"不切實際的","enExample":"That plan is unrealistic.","zhExample":"那個計畫不切實際。","mastered":false},
+      {"word":"accurate","phonetic":"/ˈækjərət/","pos":"adj.","zh":"準確的","enExample":"Your answer is accurate.","zhExample":"你的答案很準確。","mastered":false},
+      {"word":"sensible","phonetic":"/ˈsensəbəl/","pos":"adj.","zh":"合理的；明智的","enExample":"That is a sensible choice.","zhExample":"那是個明智的選擇。","mastered":false},
+      {"word":"fiction","phonetic":"/ˈfɪkʃən/","pos":"n.","zh":"小說；虛構故事","enExample":"She enjoys reading fiction.","zhExample":"她喜歡讀小說。","mastered":false},
+      {"word":"disguise","phonetic":"/dɪsˈɡaɪz/","pos":"n./v.","zh":"偽裝","enExample":"He wore a disguise.","zhExample":"他做了偽裝。","mastered":false}
     ];
 
     let words = [];
